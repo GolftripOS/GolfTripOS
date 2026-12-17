@@ -29,6 +29,7 @@ public/              What Vercel serves (copied exactly from production)
   vercel.json        Headers (no-cache on / and sw.js)
   manifest.webmanifest, robots.txt, sitemap.xml
   guides/            SEO guide pages (Myrtle Beach)
+supabase/            Edge Function code (10 functions), migrations and a live schema snapshot (see supabase/README.md)
 supabase-storage/    Copies of the live files in Supabase Storage
   app/app.2490afb96d.js      Main app bundle (base code; the loaders patch it at runtime)
   app/app.2490afb96d.css     App styles
@@ -57,5 +58,4 @@ means a new file name; the loader checks for a newer `index.html` when the app c
 - Stored links are only clickable if they are http(s), tel, sms or mailto (Security 4, in `app-loader.40b491030e.js`).
 
 ## Not in this repo yet
-- Supabase Edge Function source (10 functions) and the database schema as migrations.
 - Vercel is not yet connected to this repo; deploys still go straight to Vercel. Connect after Dec 30, 2026.

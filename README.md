@@ -1,87 +1,62 @@
-# GolfTripOS Destination Browse & Course Directory — Prototype (W5)
+# The Lanche (formerly GolfTripOS)
 
-A standalone, runnable prototype of **W5 — Build destination browse &
-course directory UI**: Explore grid → Destination Detail → Course Detail,
-per the W2 wireframes. Built the same way as the W6 AI assistant prototype
-(plain Node/Express + vanilla HTML/CSS/JS, no mobile toolchain required to
-try it) so it's easy to try today and easy to port into Expo screens later.
+A web app for planning and running buddies' golf trips: itinerary, tee times, where to stay, scores, side games, photos and chat.
+Founders: Justin Morrison (product and tech) and Chris Janson (content and business). Launch target: Feb 1, 2027.
 
-## Launch scope: Myrtle Beach only
+**This repo is the master copy of the app's code.** Snapshot taken Dec 17, 2026 from what was live in production
+(Vercel deployment `dpl_67pvCTWuUgxxbutZJABoVTpx2SYq`). Every file in `public/` was checked byte-for-byte against that deployment.
+The October 2026 prototype that used to live here is still in this repo's history (commit `a449d11`).
 
-As of 2026-09-30 the app launches around **Myrtle Beach / the Grand Strand
-only**. Other destinations stay in the Explore grid as "Future market" cards
-and will be built by copying the Myrtle Beach template once it's perfected.
-The full market profile is in [`docs/markets/myrtle-beach.md`](docs/markets/myrtle-beach.md)
-and powers the new **Overview** tab via `market-profiles.js`.
+## Where everything lives
 
-## What it demonstrates
+| What | Where |
+|---|---|
+| App code (this repo) | GitHub `GolftripOS/GolfTripOS` |
+| Hosting | Vercel project `golftripos` (team `golf-trip-os`), golftripos.com |
+| Data: trips, scores, chat, photos, members | Supabase project `vcgnccelyzxwvljbxhbh` (Postgres, row-level security on every table) |
+| Main app bundle and images | Supabase Storage, public buckets `app` and `brand` (copies in `supabase-storage/`) |
+| Scheduled jobs (recaps, reminders) | Supabase Edge Functions, triggered by `pg_cron` |
+| Business docs, tasks, decisions | Notion |
 
-- **Explore grid** — search over destinations; each card shows a live/
-  "future market" badge and course count.
-- **Destination Detail** — Overview / Courses / Lodging / Dining tabs. The
-  **Overview** tab shows the market profile: size stats, why groups go,
-  a North/Central/South Strand area picker by vibe, who's there, airports
-  and drive times, and seasonality with pricing.
-  Courses / Lodging / Dining follow (per the W2
-  spec: "Course/lodging/dining preview for a region"). Courses are
-  searchable and filterable by area. Lodging and Dining are explicit
-  "coming soon" states rather than fabricated data until the Myrtle Beach
-  lodging (W5) and dining (W6) research is done.
-- **Course Detail** — full spec sheet (type, holes, par, yardage, slope/
-  rating, greens fee, amenities, contact), with **Add to Trip** (stub —
-  toasts a confirmation, no persistence/Trip Hub yet) and **Book Tee Time**
-  (explicitly Phase 2 per the W2 spec, also a stub).
+## Layout
 
-## Real data, not fabricated
-
-Myrtle Beach, SC is the one "live" destination, seeded with the **15
-pilot-batch course records** already researched and stored in the "Myrtle
-Beach Golf Courses" Notion database (part of the GolfTripOS project) —
-name, area, designer, course type, description, amenities, address, phone,
-website, and booking link, copied over as-is. Fields that weren't published
-on a course's own site (yardage, slope/rating, dress code, fees, in most
-rows) are left blank and rendered as "Not published" rather than invented.
-
-Every other destination card (Hilton Head, Pinehurst, Scottsdale, Orlando,
-Phoenix/Mesa) is a "Future market" placeholder — tapping one explains that
-GolfTripOS is launching in Myrtle Beach first.
-
-## Running it
-
-```bash
-npm install
-npm start   # http://localhost:3000
+```
+public/              What Vercel serves (copied exactly from production)
+  index.html         Entry page. Loads supabase-js, the adapter and app CSS from Supabase Storage, then the loader chain
+  app-loader.*.js    Loader chain. Each file patches the next; index.html points at the newest (40b491030e)
+  api/manifest.js    Serverless function: personal home-screen manifest (?i= invite link)
+  sw.js              Service worker: push notifications
+  vercel.json        Headers (no-cache on / and sw.js)
+  manifest.webmanifest, robots.txt, sitemap.xml
+  guides/            SEO guide pages (not yet copied in; see below)
+supabase-storage/    Copies of the live files in Supabase Storage
+  app/app.2490afb96d.js      Main app bundle (base code; the loaders patch it at runtime)
+  app/app.2490afb96d.css     App styles
+  app/adapter.2490afb96d.js  Data layer: Supabase auth, docs read/write (doc_set / doc_update RPCs), realtime
+  app/icons, app/photos, app/course-holes.c1.json
+  brand/             The Lanche icons and cover image
 ```
 
-No API key or `.env` needed — this prototype has no external API calls.
+### How a page loads
+`index.html` → supabase-js (CDN) → `adapter.2490afb96d.js` → `app-loader.40b491030e.js` (safe-links guard, auto-update,
+"no golf" fix) → `app-loader.72db0fbf81.js` → … → `app.2490afb96d.js`. File names carry a content hash, so a new version
+means a new file name; the loader checks for a newer `index.html` when the app comes back on screen and reloads itself.
 
-## Files
+## Rules for changing the app
 
-| File | Role |
-| --- | --- |
-| `server.js` | Express server: destination/course list + detail endpoints, search & filter query params, `Add to Trip` stub endpoint |
-| `market-profiles.js` | Market profile data for the Overview tab (Myrtle Beach; template for future markets) |
-| `docs/markets/myrtle-beach.md` | Readable copy of the Myrtle Beach market profile |
-| `destinations.js` | Destination list + the 15 real Myrtle Beach course records (single source of truth for backend + frontend) |
-| `public/` | Explore / Destination Detail / Course Detail screens — a small hash-router (`app.js`) over three fetch-driven views, styled per Brand Guidelines (Inter, Primary Blue #2D6CDF, Off White/Charcoal/Warm Gray) |
+1. **Never edit production directly.** Make the change here, deploy a preview, test it, then promote.
+2. **Check no trip is mid-round** before a production deploy, and keep the rollback ready (redeploy the previous production deployment in Vercel).
+3. **Database changes** go through Supabase migrations; destructive SQL needs Justin's OK. RLS stays on for every table.
+4. **No real friends' data in tests or demos.** Use throwaway test trips and clean them up.
+5. **Freeze:** no app or premium changes until after the Scottsdale Holiday trip (Dec 25–30, 2026).
 
-## Known gaps vs. the real app (by design, given this is a prototype)
+## Database protections (Security tasks)
+- Row-level security on all tables; trips readable only by their members.
+- Size caps per record type and per-user write rate limits (Security 5, Dec 16, 2026).
+- Cron-triggered functions require a secret header stored in Vault (Security 7).
+- Stored links are only clickable if they are http(s), tel, sms or mailto (Security 4, in `app-loader.40b491030e.js`).
 
-- No auth, no real Trip Hub — "Add to Trip" just shows a toast.
-- No persistence — nothing is saved between requests.
-- Not on React Native/Expo — plain web so it runs anywhere with Node.
-- Lodging and Dining tabs are explicit placeholders, not real data.
-- Launch is Myrtle Beach-only; the other destinations are "Future market"
-  stubs by design. Lodging (W5) and dining/itineraries (W6) for Myrtle Beach
-  are next.
-- "Book Tee Time" is a stub — real affiliate booking is Phase 2 per the W2
-  spec.
-
-## Migrating this into the real stack
-
-`destinations.js` should be replaced by live reads from the Notion
-destination/course databases (or their eventual Supabase mirror) rather
-than a hard-coded module once more destinations are researched. The
-Explore / Destination Detail / Course Detail screens in `public/` map
-directly onto the three React Native screens named in the W2 screen
-inventory (Explore, Destination Detail, Course Detail).
+## Not in this repo yet
+- `public/guides/` (7 Myrtle Beach guide pages) – live on golftripos.com/guides/, to be copied in.
+- Supabase Edge Function source (10 functions) and the database schema as migrations.
+- Vercel is not yet connected to this repo; deploys still go straight to Vercel. Connect after Dec 30, 2026.

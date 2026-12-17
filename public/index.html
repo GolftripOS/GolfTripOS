@@ -1,44 +1,25 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>GolfTripOS — Explore</title>
-  <link rel="stylesheet" href="/styles.css" />
-</head>
-<body>
-  <div class="app">
-    <header class="topbar">
-      <div class="topbar-inner">
-        <button id="backBtn" class="back-btn" hidden aria-label="Back">&larr;</button>
-        <h1 id="screenTitle">Explore</h1>
-      </div>
-    </header>
-
-    <main id="screen" class="screen"></main>
-
-    <nav class="tabbar">
-      <div class="tab active" data-tab="explore">
-        <span class="tab-icon">&#9906;</span>
-        <span>Explore</span>
-      </div>
-      <div class="tab" data-tab="trips">
-        <span class="tab-icon">&#128197;</span>
-        <span>Trips</span>
-      </div>
-      <div class="tab" data-tab="assistant">
-        <span class="tab-icon">&#9998;</span>
-        <span>Assistant</span>
-      </div>
-      <div class="tab" data-tab="profile">
-        <span class="tab-icon">&#128100;</span>
-        <span>Profile</span>
-      </div>
-    </nav>
-  </div>
-
-  <div id="toast" class="toast" hidden></div>
-
-  <script src="/app.js"></script>
-</body>
-</html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>GolfTripOS — Buddies golf trips, planned</title>
+<meta name="description" content="Plan a golf trip with your buddies: tee times, where to stay, dinner, scores and side games in one place.">
+<meta name="theme-color" content="#1F2933">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GolfTripOS">
+<script>/* Home-screen icon = the player's personal link. If this page was opened from a personal invite link (?i=), or this browser already knows the player's link, point the manifest at /api/manifest, whose start_url carries that link. Then "Add to Home Screen" on iPhone or Android saves an icon that opens signed in as them. */(function(){var h="/manifest.webmanifest";try{var q=new URLSearchParams(location.search),i=q.get("i"),t=q.get("trip");if(!i){var s=JSON.parse(localStorage.getItem("golftripos_homelink")||"null");if(s&&s.i){i=s.i;t=s.trip;}}if(i&&/^[A-Za-z0-9]{6,20}$/.test(i))h="/api/manifest?"+(t?"trip="+encodeURIComponent(t)+"&":"")+"i="+encodeURIComponent(i);}catch(e){}document.write('<link rel="manifest" href="'+h+'">');})();</script>
+<link rel="icon" href="https://vcgnccelyzxwvljbxhbh.supabase.co/storage/v1/object/public/brand/lanche-icon-32.png" sizes="32x32">
+<link rel="icon" href="https://vcgnccelyzxwvljbxhbh.supabase.co/storage/v1/object/public/brand/lanche-icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="https://vcgnccelyzxwvljbxhbh.supabase.co/storage/v1/object/public/brand/lanche-icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://vcgnccelyzxwvljbxhbh.supabase.co/storage/v1/object/public/app/app.2490afb96d.css">
+</head><body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://vcgnccelyzxwvljbxhbh.supabase.co/storage/v1/object/public/app/adapter.2490afb96d.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="/app-loader.40b491030e.js"></script>
+<noscript>GolfTripOS needs JavaScript turned on.</noscript>
+</body></html>

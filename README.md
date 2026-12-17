@@ -28,7 +28,7 @@ public/              What Vercel serves (copied exactly from production)
   sw.js              Service worker: push notifications
   vercel.json        Headers (no-cache on / and sw.js)
   manifest.webmanifest, robots.txt, sitemap.xml
-  guides/            SEO guide pages (not yet copied in; see below)
+  guides/            SEO guide pages (Myrtle Beach)
 supabase-storage/    Copies of the live files in Supabase Storage
   app/app.2490afb96d.js      Main app bundle (base code; the loaders patch it at runtime)
   app/app.2490afb96d.css     App styles
@@ -57,6 +57,5 @@ means a new file name; the loader checks for a newer `index.html` when the app c
 - Stored links are only clickable if they are http(s), tel, sms or mailto (Security 4, in `app-loader.40b491030e.js`).
 
 ## Not in this repo yet
-- `public/guides/` (7 Myrtle Beach guide pages) – live on golftripos.com/guides/, to be copied in.
 - Supabase Edge Function source (10 functions) and the database schema as migrations.
 - Vercel is not yet connected to this repo; deploys still go straight to Vercel. Connect after Dec 30, 2026.
